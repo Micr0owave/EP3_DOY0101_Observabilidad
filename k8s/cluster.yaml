@@ -4,6 +4,7 @@ kind: ClusterConfig
 metadata:
   name: ep3-observabilidad
   region: us-east-1
+  version: "1.37"
   tags:
     proyecto: ep3-doy0101
     asignatura: ingenieria-devops
