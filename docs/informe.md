@@ -95,6 +95,20 @@ En Prometheus se consultó `sum(rate(istio_requests_total{destination_workload_n
 que devuelve la tasa de peticiones por segundo de la malla y confirma que las métricas de los
 sidecars están siendo recolectadas.
 
+Indicadores observados en Kiali durante la prueba de carga (últimos 5 minutos):
+
+| Servicio | Tasa de error | Latencia media |
+|---|---|---|
+| `productpage` | 0.00 % | 69.95 ms |
+| `reviews` | 0.00 % | 41.47 ms |
+| `ratings` | 0.00 % | 5.25 ms |
+| `details` | 0.00 % | 4.79 ms |
+
+Tráfico agregado: **1.6 RPS entrante / 1.5 RPS saliente**, 9 aplicaciones saludables y
+0 fallos. El grafo registró **5 aplicaciones (7 versiones), 4 servicios y 11 conexiones**.
+La latencia mayor de `productpage` se explica porque es el servicio que orquesta las
+llamadas a `details`, `reviews` y `ratings`.
+
 Evidencias: `docs/evidencias/03_kiali_graph.png`, `docs/evidencias/03_kiali_overview.png`, `docs/evidencias/03_kiali_workloads.png`, `docs/evidencias/03_prometheus.png`, `docs/evidencias/03_servicios.txt`, `docs/evidencias/03_gateway.txt`.
 
 ## 5. IE4 — CloudWatch (Container Insights y logs)
@@ -121,6 +135,12 @@ Métricas confirmadas con `aws cloudwatch list-metrics --namespace ContainerInsi
 
 > **Limitación del entorno:** el Learner Lab bloquea `iam:AttachRolePolicy`, por lo que no es posible crear el rol de IRSA que normalmente usa el add-on de CloudWatch. El agente se autentica con las credenciales temporales del laboratorio inyectadas en un Secret, que se elimina en la limpieza.
 
+> **Sobre el aviso de la consola:** Container Insights muestra un aviso de que el clúster
+> no está incorporado al add-on de *observabilidad mejorada* para EKS. Ese add-on requiere
+> permisos IAM que el Learner Lab no permite; el agente desplegado publica igualmente las
+> métricas básicas de nodos, pods y contenedores en el namespace `ContainerInsights`,
+> lo que se verificó con la CLI y se ve en los widgets del panel.
+
 **Diferencia con Kiali/Prometheus:**
 
 | Pregunta | Kiali + Prometheus | CloudWatch |
@@ -145,7 +165,21 @@ Ejemplo de decisión técnica: si Kiali muestra latencia alta en `reviews` y Clo
 
 ## 7. IE6 — Operación responsable y limpieza
 
-`scripts/cleanup.sh` elimina las cargas de trabajo, Istio, los addons, el agente de CloudWatch y el clúster completo con `eksctl delete cluster`. Luego verifica que no queden clústeres ni balanceadores.
+La limpieza se ejecutó en este orden: cargas de trabajo, Prometheus/Kiali, agente de CloudWatch,
+`istioctl uninstall --purge`, `eksctl delete cluster -f k8s/cluster.yaml --force` y, por último,
+la eliminación de los grupos de logs de Container Insights.
+
+Verificación final (ver `docs/evidencias/05_limpieza.txt`):
+
+| Recurso | Resultado |
+|---|---|
+| Clústeres EKS | ninguno |
+| Balanceadores (`elbv2`) | ninguno |
+| Stacks CloudFormation de `eksctl` | ninguno |
+| Grupos de logs `/aws/containerinsights/ep3-observabilidad/*` | ninguno |
+
+El consumo del Learner Lab durante toda la evaluación fue de **1.1 de 50 USD** y la sesión se
+cerró sin recursos del proyecto activos, cumpliendo el uso responsable y costo-eficiente del entorno.
 
 Evidencias: `docs/evidencias/05_limpieza.txt`, `docs/evidencias/05_costos_learner_lab.png`.
 

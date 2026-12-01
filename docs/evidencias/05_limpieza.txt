@@ -1,0 +1,28 @@
+﻿== Verificacion de limpieza - 2026-12-01 20:08:14 -03:00 ==
+
+Comandos ejecutados:
+  istioctl uninstall --purge -y
+  eksctl delete cluster -f k8s/cluster.yaml --force
+  aws logs delete-log-group --log-group-name /aws/containerinsights/ep3-observabilidad/application
+  aws logs delete-log-group --log-group-name /aws/containerinsights/ep3-observabilidad/performance
+
+--- Clusters EKS (aws eks list-clusters) ---
+(ninguno)
+
+--- Balanceadores (aws elbv2 describe-load-balancers) ---
+(ninguno)
+
+--- Stacks CloudFormation de eksctl ---
+(ninguno)
+
+--- Grupos de logs Container Insights del proyecto ---
+(ninguno)
+
+--- Instancias EC2 en la cuenta ---
+i-041fbadc5dfafe93e	running	agente-muni
+i-0bf91459e9e0a06cb	running	wazuh-server
+NOTA: agente-muni y wazuh-server pertenecen a otros proyectos del estudiante.
+      No forman parte de esta EP3 y no se modificaron.
+
+--- Consumo del Learner Lab ---
+Used 1.1 de 50 USD (captura: 05_costos_learner_lab.png)

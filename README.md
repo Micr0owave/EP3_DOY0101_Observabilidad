@@ -31,7 +31,8 @@ k8s/
     prometheus.yaml         # Addon Prometheus
   cloudwatch/
     namespace.yaml
-    rbac.yaml
+    rbac.yaml               # Permisos de lectura del agente
+    rbac-leader.yaml        # Leader election del DaemonSet
     configmap.yaml          # Métricas de clúster + logs de contenedores
     daemonset.yaml          # CloudWatch Agent
     secret.example.yaml     # Credenciales temporales (no versionar las reales)
@@ -39,6 +40,7 @@ scripts/
   deploy.sh                 # Despliegue completo
   traffic.sh                # Generación de tráfico
   cleanup.sh                # Limpieza y verificación de costos
+  capture-evidencias.ps1    # Guarda salidas de comandos en docs/evidencias
 docs/
   arquitectura.md
   informe.md
@@ -74,7 +76,10 @@ Kiali queda disponible en `http://<KIALI_EXTERNAL_HOST>:20001/kiali/`.
 
 ## Evidencias
 
-Las capturas y salidas de comandos están en [`docs/evidencias/`](docs/evidencias/).
+Las capturas y salidas de comandos están en [`docs/evidencias/`](docs/evidencias/) y el índice
+que explica qué demuestra cada archivo está en [`docs/evidencias/README.md`](docs/evidencias/README.md).
+
+La correspondencia con la pauta (IE1–IE6) está en [`docs/checklist-pauta.md`](docs/checklist-pauta.md).
 
 ## Limpieza y control de costos
 

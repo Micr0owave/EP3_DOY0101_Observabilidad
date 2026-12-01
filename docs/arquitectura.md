@@ -74,4 +74,7 @@ La separación es deliberada: **Kiali/Prometheus explican el comportamiento de l
 
 ## 7. Limpieza
 
-`scripts/cleanup.sh` elimina Bookinfo, Istio, Prometheus, Kiali, el agente de CloudWatch y finalmente el clúster con `eksctl delete cluster`, que arrastra nodos, VPC y balanceadores. La verificación final consulta `aws eks list-clusters` y `aws elbv2 describe-load-balancers`.
+`scripts/cleanup.sh` elimina Bookinfo, Istio, Prometheus, Kiali, el agente de CloudWatch y finalmente el clúster con `eksctl delete cluster`, que arrastra nodos, VPC y balanceadores. Después borra los grupos de logs de Container Insights y la verificación final consulta `aws eks list-clusters`, `aws elbv2 describe-load-balancers`, los stacks de CloudFormation de `eksctl` y `aws logs describe-log-groups`.
+
+Resultado de la ejecución real: sin clústeres EKS, sin balanceadores, sin stacks de `eksctl`
+y sin grupos de logs del proyecto. El consumo del Learner Lab fue de 1.1 de 50 USD.
