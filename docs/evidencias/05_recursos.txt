@@ -1,0 +1,30 @@
+﻿== 05_recursos.txt ==
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/details-v1-5b954d689-hbqbg        2/2     Running   0          22m
+pod/productpage-v1-695f6ddbcd-bgpdb   2/2     Running   0          22m
+pod/ratings-v1-596d78db9c-8mqgb       2/2     Running   0          22m
+pod/reviews-v1-64dbc5d8f7-2nkb4       2/2     Running   0          22m
+pod/reviews-v2-6654685b49-2z9d7       2/2     Running   0          22m
+pod/reviews-v3-5c95cc9fbf-5gz8m       2/2     Running   0          22m
+
+NAME                  TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/details       ClusterIP   10.100.42.88     <none>        9080/TCP   22m
+service/productpage   ClusterIP   10.100.157.52    <none>        9080/TCP   22m
+service/ratings       ClusterIP   10.100.118.174   <none>        9080/TCP   22m
+service/reviews       ClusterIP   10.100.130.70    <none>        9080/TCP   22m
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/details-v1       1/1     1            1           22m
+deployment.apps/productpage-v1   1/1     1            1           22m
+deployment.apps/ratings-v1       1/1     1            1           22m
+deployment.apps/reviews-v1       1/1     1            1           22m
+deployment.apps/reviews-v2       1/1     1            1           22m
+deployment.apps/reviews-v3       1/1     1            1           22m
+
+NAME                                        DESIRED   CURRENT   READY   AGE
+replicaset.apps/details-v1-5b954d689        1         1         1       22m
+replicaset.apps/productpage-v1-695f6ddbcd   1         1         1       22m
+replicaset.apps/ratings-v1-596d78db9c       1         1         1       22m
+replicaset.apps/reviews-v1-64dbc5d8f7       1         1         1       22m
+replicaset.apps/reviews-v2-6654685b49       1         1         1       22m
+replicaset.apps/reviews-v3-5c95cc9fbf       1         1         1       22m

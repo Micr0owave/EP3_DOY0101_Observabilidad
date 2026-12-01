@@ -1,0 +1,7 @@
+﻿== 02_istio_pods.txt ==
+NAME                                    READY   STATUS    RESTARTS   AGE
+istio-egressgateway-84b6d9fcb9-vcmfx    1/1     Running   0          22m
+istio-ingressgateway-59859d889c-4kt8s   1/1     Running   0          22m
+istiod-5b4f5c4699-b7wdg                 1/1     Running   0          22m
+kiali-6699bbc6db-4kzks                  1/1     Running   0          20m
+prometheus-6447557fdc-295wz             2/2     Running   0          20m

@@ -1,0 +1,4 @@
+﻿== 01_eks_nodos.txt ==
+NAME                            STATUS   ROLES    AGE   VERSION               INTERNAL-IP     EXTERNAL-IP    OS-IMAGE                        KERNEL-VERSION                            CONTAINER-RUNTIME
+ip-192-168-23-23.ec2.internal   Ready    <none>   24m   v1.37.1-eks-9adbfea   192.168.23.23   98.83.218.46   Amazon Linux 2023.12.20261118   6.18.62-127.179.amzn2023.x86_64 (amd64)   containerd://2.3.7+unknown
+ip-192-168-38-8.ec2.internal    Ready    <none>   24m   v1.37.1-eks-9adbfea   192.168.38.8    3.92.239.81    Amazon Linux 2023.12.20261118   6.18.62-127.179.amzn2023.x86_64 (amd64)   containerd://2.3.7+unknown

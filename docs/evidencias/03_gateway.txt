@@ -1,0 +1,12 @@
+﻿== 03_gateway.txt ==
+NAME                                           AGE
+gateway.networking.istio.io/bookinfo-gateway   22m
+
+NAME                                          GATEWAYS               HOSTS   AGE
+virtualservice.networking.istio.io/bookinfo   ["bookinfo-gateway"]   ["*"]   22m
+
+NAME                                              HOST          AGE
+destinationrule.networking.istio.io/details       details       22m
+destinationrule.networking.istio.io/productpage   productpage   22m
+destinationrule.networking.istio.io/ratings       ratings       22m
+destinationrule.networking.istio.io/reviews       reviews       22m

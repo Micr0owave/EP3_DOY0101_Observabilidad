@@ -1,0 +1,5 @@
+# Credenciales locales del Learner Lab
+k8s/cloudwatch/secret.yaml
+*.pem
+*.ppk
+.aws/

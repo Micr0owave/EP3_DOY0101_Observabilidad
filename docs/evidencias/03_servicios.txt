@@ -1,0 +1,5 @@
+﻿== 03_servicios.txt ==
+NAME                   TYPE           CLUSTER-IP       EXTERNAL-IP                                                               PORT(S)                                                                      AGE
+istio-ingressgateway   LoadBalancer   10.100.110.80    aa9e688f256c24a81878ce10fb1fc89e-956180159.us-east-1.elb.amazonaws.com    15021:30662/TCP,80:30842/TCP,443:31135/TCP,31400:30694/TCP,15443:31273/TCP   22m
+kiali                  LoadBalancer   10.100.119.138   ad077298b0f384f1ab1200a40bf438eb-1145416485.us-east-1.elb.amazonaws.com   20001:30137/TCP,9090:30792/TCP                                               20m
+prometheus             LoadBalancer   10.100.40.207    a5cd799a968ee45868f7246adf2fb28b-1863811528.us-east-1.elb.amazonaws.com   9090:30094/TCP                                                               20m

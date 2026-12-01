@@ -1,0 +1,4 @@
+﻿== 04_cloudwatch_pods.txt ==
+NAME                     READY   STATUS    RESTARTS   AGE
+cloudwatch-agent-8xhnz   1/1     Running   0          2m59s
+cloudwatch-agent-jnfxk   1/1     Running   0          3m

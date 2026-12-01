@@ -1,0 +1,32 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: ep3-observabilidad
+  region: us-east-1
+  tags:
+    proyecto: ep3-doy0101
+    asignatura: ingenieria-devops
+    ambiente: laboratorio
+
+iam:
+  # El Learner Lab entrega los roles ya creados; no se deben crear roles IAM nuevos.
+  withOIDC: false
+  serviceRoleARN: arn:aws:iam::578618135096:role/c225250a5685936l16813762t1w578618-LabEksClusterRole-BS4nVl1Q5sx6
+
+managedNodeGroups:
+  - name: ng-observabilidad
+    instanceType: t3.large
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 3
+    volumeSize: 30
+    # Rol de nodos existente del Learner Lab (sin crear roles IAM).
+    iam:
+      instanceRoleARN: arn:aws:iam::578618135096:role/c225250a5685936l16813762t1w578618135-LabEksNodeRole-RJYsnZ2rlr63
+    labels:
+      role: observabilidad
+    tags:
+      proyecto: ep3-doy0101
+      asignatura: ingenieria-devops
+      ambiente: laboratorio

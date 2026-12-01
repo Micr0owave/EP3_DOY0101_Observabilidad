@@ -1,0 +1,5 @@
+﻿== 04_cloudwatch_logs.txt ==
+bookinfo	1796164781798
+ep3-observabilidad	1796164627326
+istio-system	1796164504596
+{host_name}	1796164161768

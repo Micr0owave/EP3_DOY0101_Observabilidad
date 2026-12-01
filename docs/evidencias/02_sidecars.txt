@@ -1,0 +1,9 @@
+﻿== Istio sidecar en el namespace bookinfo ==
+Istio 1.32 inyecta el proxy como contenedor nativo (initContainer con restartPolicy: Always).
+Por eso `kubectl get pods` muestra READY 2/2: aplicacion + istio-proxy.
+details-v1-5b954d689-hbqbg         app=details      sidecar=istio-init,istio-proxy
+productpage-v1-695f6ddbcd-bgpdb    app=productpage  sidecar=istio-init,istio-proxy
+ratings-v1-596d78db9c-8mqgb        app=ratings      sidecar=istio-init,istio-proxy
+reviews-v1-64dbc5d8f7-2nkb4        app=reviews      sidecar=istio-init,istio-proxy
+reviews-v2-6654685b49-2z9d7        app=reviews      sidecar=istio-init,istio-proxy
+reviews-v3-5c95cc9fbf-5gz8m        app=reviews      sidecar=istio-init,istio-proxy

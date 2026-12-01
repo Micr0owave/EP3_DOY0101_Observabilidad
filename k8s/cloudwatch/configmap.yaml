@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cwagentconfig
+  namespace: amazon-cloudwatch
+data:
+  cwagentconfig.json: |
+    {
+      "agent": {
+        "region": "us-east-1",
+        "debug": false
+      },
+      "logs": {
+        "metrics_collected": {
+          "kubernetes": {
+            "cluster_name": "ep3-observabilidad",
+            "metrics_collection_interval": 60
+          }
+        },
+        "logs_collected": {
+          "files": {
+            "collect_list": [
+              {
+                "file_path": "/var/log/containers/*_bookinfo_*.log",
+                "log_group_name": "/aws/containerinsights/ep3-observabilidad/application",
+                "log_stream_name": "bookinfo",
+                "timestamp_format": "%Y-%m-%dT%H:%M:%S.%fZ"
+              },
+              {
+                "file_path": "/var/log/containers/*_istio-system_*.log",
+                "log_group_name": "/aws/containerinsights/ep3-observabilidad/application",
+                "log_stream_name": "istio-system",
+                "timestamp_format": "%Y-%m-%dT%H:%M:%S.%fZ"
+              }
+            ]
+          }
+        },
+        "force_flush_interval": 5
+      }
+    }

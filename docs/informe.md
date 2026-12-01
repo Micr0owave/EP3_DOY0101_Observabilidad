@@ -1,0 +1,158 @@
+# Informe EP3 — Observabilidad de microservicios con Istio, Kiali y CloudWatch
+
+**Asignatura:** DOY0101 — Ingeniería DevOps
+**Evaluación:** Parcial N°3 (30 %)
+**Integrantes:** Jesus Garcia Reinoso, _[completar nombre de la pareja]_
+**Fecha:** diciembre de 2026
+
+---
+
+## 1. Resumen
+
+Se desplegó un clúster de Amazon EKS con `eksctl`, se instaló Istio 1.32 con inyección automática de sidecars y se desplegó la aplicación de microservicios Bookinfo. La malla se observó con Kiali y Prometheus, expuestos mediante servicios `LoadBalancer`, y la infraestructura se monitoreó con AWS CloudWatch (Container Insights y logs). Finalmente se eliminaron todos los recursos para evitar cobros en el Learner Lab.
+
+## 2. IE1 — Clúster EKS con eksctl
+
+El clúster se define de forma declarativa en `k8s/cluster.yaml`:
+
+- Nombre: `ep3-observabilidad`, región `us-east-1`.
+- Versión de Kubernetes: **1.37** (EKS).
+- Managed Node Group `ng-observabilidad` con 2 nodos `t3.large` (mínimo 2, máximo 3).
+- Se reutilizan los roles existentes del Learner Lab (`LabEksClusterRole` y `LabEksNodeRole`); **no se crearon roles IAM nuevos**.
+- Etiquetas `proyecto`, `asignatura` y `ambiente` para trazabilidad y control de costos.
+
+Comando de creación:
+
+```bash
+eksctl create cluster -f k8s/cluster.yaml
+```
+
+Resultado verificado:
+
+- `kubectl get nodes` → 2 nodos `Ready`, versión `v1.37.1-eks-9adbfea`
+  (`ip-192-168-23-23.ec2.internal` y `ip-192-168-38-8.ec2.internal`).
+- `aws eks list-nodegroups` → `ng-observabilidad`.
+- API server: `https://D7843C6B0FA29C840526D1B47E6F9D52.gr7.us-east-1.eks.amazonaws.com`.
+
+Evidencias: `docs/evidencias/01_eks_nodos.txt`, `docs/evidencias/01_eks_cluster.txt`, `docs/evidencias/01_eks_nodegroups.txt`, `docs/evidencias/01_eks_cluster.png`.
+
+## 3. IE2 — Istio y microservicios con sidecars
+
+Se instaló Istio con perfil `demo` y se habilitó la inyección automática en el namespace `bookinfo`:
+
+```bash
+istioctl install --set profile=demo -y
+kubectl label namespace bookinfo istio-injection=enabled --overwrite
+kubectl apply -f k8s/istio/bookinfo.yaml -n bookinfo
+kubectl apply -f k8s/istio/bookinfo-gateway.yaml -n bookinfo
+kubectl apply -f k8s/istio/destination-rule-all.yaml -n bookinfo
+```
+
+Componentes de la malla en `istio-system`:
+
+| Pod | Estado |
+|---|---|
+| `istiod-5b4f5c4699-b7wdg` | `1/1 Running` |
+| `istio-ingressgateway-59859d889c-4kt8s` | `1/1 Running` |
+| `istio-egressgateway-84b6d9fcb9-vcmfx` | `1/1 Running` |
+| `kiali-6699bbc6db-4kzks` | `1/1 Running` |
+| `prometheus-6447557fdc-295wz` | `2/2 Running` |
+
+Los seis pods de Bookinfo quedaron `2/2 Running`: el contenedor de la aplicación y el proxy
+`istio-proxy` (Istio 1.32 lo inyecta como contenedor nativo con `restartPolicy: Always`).
+`GET http://<ingress>/productpage` responde **HTTP 200**, con las llamadas internas registradas
+por los sidecars (`inbound|9080||`, `outbound|9080||reviews...`).
+
+Evidencias: `docs/evidencias/02_istio_pods.txt`, `docs/evidencias/02_bookinfo_pods.txt`, `docs/evidencias/02_sidecars.txt`.
+
+## 4. IE3 — Kiali + Prometheus y grafo de la malla
+
+Kiali y Prometheus se instalaron desde los addons de Istio y se expusieron con `Service` tipo `LoadBalancer`:
+
+```bash
+kubectl apply -f k8s/istio/prometheus.yaml
+kubectl apply -f k8s/istio/kiali.yaml
+kubectl patch svc kiali -n istio-system -p '{"spec":{"type":"LoadBalancer"}}'
+kubectl patch svc prometheus -n istio-system -p '{"spec":{"type":"LoadBalancer"}}'
+```
+
+Endpoints públicos obtenidos:
+
+| Servicio | URL |
+|---|---|
+| `istio-ingressgateway` | `http://aa9e688f256c24a81878ce10fb1fc89e-956180159.us-east-1.elb.amazonaws.com` |
+| Kiali | `http://ad077298b0f384f1ab1200a40bf438eb-1145416485.us-east-1.elb.amazonaws.com:20001/kiali/` |
+| Prometheus | `http://a5cd799a968ee45868f7246adf2fb28b-1863811528.us-east-1.elb.amazonaws.com:9090` |
+
+Se generó tráfico con `scripts/traffic.sh` (350 peticiones a `productpage`) para poblar el grafo. En Kiali se observan:
+
+- Topología `productpage → details / reviews → ratings`.
+- Tráfico dividido entre `reviews` v1, v2 y v3.
+- Latencia y porcentaje de errores por arista.
+- Estado de los sidecars y del ingress gateway.
+
+En Prometheus se consultó `sum(rate(istio_requests_total{destination_workload_namespace="bookinfo"}[5m]))`,
+que devuelve la tasa de peticiones por segundo de la malla y confirma que las métricas de los
+sidecars están siendo recolectadas.
+
+Evidencias: `docs/evidencias/03_kiali_graph.png`, `docs/evidencias/03_kiali_overview.png`, `docs/evidencias/03_kiali_workloads.png`, `docs/evidencias/03_prometheus.png`, `docs/evidencias/03_servicios.txt`, `docs/evidencias/03_gateway.txt`.
+
+## 5. IE4 — CloudWatch (Container Insights y logs)
+
+Se desplegó el CloudWatch Agent como DaemonSet en el namespace `amazon-cloudwatch` (un pod por nodo,
+`1/1 Running` en ambos), con:
+
+- Métricas de Kubernetes hacia el namespace `ContainerInsights`: CPU, memoria, red y filesystem por nodo y por pod.
+- Logs de contenedores hacia el grupo `/aws/containerinsights/ep3-observabilidad/application`.
+
+La consola de CloudWatch muestra el clúster `ep3-observabilidad` con 2 nodos `Ready`, y el grupo de
+logs contiene los streams `bookinfo`, `istio-system`, `ep3-observabilidad` y `{host_name}`. En el
+stream `bookinfo` se leen las líneas de acceso de Envoy, por ejemplo:
+
+```
+"GET /productpage HTTP/1.1" 200 - via_upstream ... inbound|9080||
+"GET /reviews/0 HTTP/1.1"  200 - via_upstream ... outbound|9080||reviews.bookinfo.svc.cluster.local
+```
+
+Métricas confirmadas con `aws cloudwatch list-metrics --namespace ContainerInsights`:
+`node_cpu_utilization`, `node_memory_utilization`, `node_network_total_bytes`,
+`pod_cpu_utilization`, `pod_memory_utilization`, `pod_network_rx_bytes`,
+`service_number_of_running_pods`, `cluster_node_count`, `cluster_failed_node_count`, entre otras.
+
+> **Limitación del entorno:** el Learner Lab bloquea `iam:AttachRolePolicy`, por lo que no es posible crear el rol de IRSA que normalmente usa el add-on de CloudWatch. El agente se autentica con las credenciales temporales del laboratorio inyectadas en un Secret, que se elimina en la limpieza.
+
+**Diferencia con Kiali/Prometheus:**
+
+| Pregunta | Kiali + Prometheus | CloudWatch |
+|---|---|---|
+| ¿Qué servicio falla y en qué ruta? | Sí (malla) | No |
+| ¿Cuánta CPU/memoria consume cada nodo o pod? | No | Sí (Container Insights) |
+| ¿Qué línea de log emitió el contenedor? | Parcial (access logs) | Sí (CloudWatch Logs) |
+| ¿Cómo se comporta la infraestructura AWS? | No | Sí |
+
+Evidencias: `docs/evidencias/04_cloudwatch_container_insights.png`, `docs/evidencias/04_cloudwatch_logs_bookinfo.png`, `docs/evidencias/04_cloudwatch_logs_streams.png`, `docs/evidencias/04_cloudwatch_pods.txt`, `docs/evidencias/04_cloudwatch_logs.txt`, `docs/evidencias/04_cloudwatch_metricas.txt`.
+
+## 6. IE5 — Arquitectura y toma de decisiones
+
+La arquitectura completa está en `docs/arquitectura.md`. En síntesis:
+
+- **Istio** provee la capa de datos (sidecars) y la telemetría de tráfico.
+- **Prometheus** almacena las métricas de la malla.
+- **Kiali** las visualiza y permite diagnosticar rutas, latencias, errores y configuración.
+- **CloudWatch** cubre la infraestructura y los logs, un plano que la malla no observa.
+
+Ejemplo de decisión técnica: si Kiali muestra latencia alta en `reviews` y CloudWatch muestra la CPU del nodo al 95 %, la causa probable es saturación de recursos y la acción es escalar nodos o limitar réplicas; si la CPU está normal, la causa está en la aplicación o en una regla de Istio.
+
+## 7. IE6 — Operación responsable y limpieza
+
+`scripts/cleanup.sh` elimina las cargas de trabajo, Istio, los addons, el agente de CloudWatch y el clúster completo con `eksctl delete cluster`. Luego verifica que no queden clústeres ni balanceadores.
+
+Evidencias: `docs/evidencias/05_limpieza.txt`, `docs/evidencias/05_costos_learner_lab.png`.
+
+## 8. Conclusiones
+
+_[Reflexión personal obligatoria: redactar sin apoyo de IA, explicando el aprendizaje y la contribución al proyecto.]_
+
+## 9. Declaración de uso de IA
+
+_[Declarar qué herramientas de IA se usaron y para qué: redacción, referencias o diagramas. Las justificaciones técnicas y conclusiones deben ser propias.]_

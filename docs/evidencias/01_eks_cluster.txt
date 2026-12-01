@@ -1,0 +1,5 @@
+﻿== 01_eks_cluster.txt ==
+Kubernetes control plane is running at https://D7843C6B0FA29C840526D1B47E6F9D52.gr7.us-east-1.eks.amazonaws.com
+CoreDNS is running at https://D7843C6B0FA29C840526D1B47E6F9D52.gr7.us-east-1.eks.amazonaws.com/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
