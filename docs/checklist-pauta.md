@@ -19,4 +19,4 @@ dónde está la evidencia en este repositorio.
 - [x] Sin credenciales versionadas (`.gitignore` excluye `secret.yaml`).
 - [ ] Subir el enlace en AVA.
 - [ ] Enviar el enlace por correo al docente.
-- [ ] Completar nombre de la pareja y reflexiones personales sin IA.
+- [ ] Redactar las reflexiones personales sin IA (sección 8) y declarar el uso de IA (sección 9).

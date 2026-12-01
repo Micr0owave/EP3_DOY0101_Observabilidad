@@ -2,7 +2,7 @@
 
 **Asignatura:** DOY0101 — Ingeniería DevOps
 **Evaluación:** Parcial N°3 (30 %)
-**Integrantes:** Jesus Garcia Reinoso, _[completar nombre de la pareja]_
+**Integrantes:** Jesus Garcia Reinoso
 **Fecha:** diciembre de 2026
 
 ---
