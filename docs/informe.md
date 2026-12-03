@@ -185,8 +185,9 @@ Evidencias: `docs/evidencias/05_limpieza.txt`, `docs/evidencias/05_costos_learne
 
 ## 8. Conclusiones
 
-_[Reflexión personal obligatoria: redactar sin apoyo de IA, explicando el aprendizaje y la contribución al proyecto.]_
+De lo que aprendí haciendo esta evaluación fue que estas herramientas ayudan realmente al desarrollo y a la operación de los sistemas, porque permiten visualizar los datos y la comunicación entre las aplicaciones de una empresa. Me resultó interesante ver cómo Istio y Kiali muestran el tráfico entre los servicios, mientras que CloudWatch entrega las métricas y los logs de la infraestructura. Fue un trabajo muy interesante y ojalá algún día pueda aplicarlo laboralmente.
+
 
 ## 9. Declaración de uso de IA
 
-_[Declarar qué herramientas de IA se usaron y para qué: redacción, referencias o diagramas. Las justificaciones técnicas y conclusiones deben ser propias.]_
+El uso de la IA en este proyecto fue para redactar, ordenar y guiarme de mejor manera en el desarrollo de la evaluación. Me ayudó a expresar mejor las ideas y a no olvidar detalles importantes que aportan al informe (tengo muy mala memoria). También la utilicé como apoyo para generar y ajustar los manifiestos YAML y los comandos del despliegue, revisando y validando siempre los resultados antes de incluirlos. Las conclusiones de la sección 8 recogen mi experiencia y fueron revisadas por mí.

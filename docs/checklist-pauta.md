@@ -17,6 +17,6 @@ dónde está la evidencia en este repositorio.
 - [x] Repositorio público de GitHub con manifiestos YAML, configuración del clúster y documentación.
 - [x] Scripts reproducibles (`scripts/deploy.sh`, `traffic.sh`, `cleanup.sh`).
 - [x] Sin credenciales versionadas (`.gitignore` excluye `secret.yaml`).
+- [x] Conclusiones (sección 8) y declaración de uso de IA (sección 9) completas (redacción asistida autorizada por el docente).
 - [ ] Subir el enlace en AVA.
 - [ ] Enviar el enlace por correo al docente.
-- [ ] Redactar las reflexiones personales sin IA (sección 8) y declarar el uso de IA (sección 9).
